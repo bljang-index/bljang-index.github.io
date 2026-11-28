@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLjang Index - by @aphrodis.blm</title>
+
+<style>
+:root {
+  --background: #17171c;
+  --card: #222128;
+  --text: #f5f0f2;
+  --muted: #aaa0a8;
+  --accent: #e8a6bd;
+  --accent-text: #211820;
+  --border: #39333c;
+  --cover-bg: #332b35;
+  --placeholder-bg: linear-gradient(145deg, #493440, #24232c);
+  --status-completed: #7cc69d;
+  --status-hiatus: #e2b46b;
+}
+
+/* Light Mode Variables */
+:root[data-theme="light"] {
+  --background: #faf7f9;
+  --card: #ffffff;
+  --text: #211820;
+  --muted: #736871;
+  --accent: #d97a9b;
+  --accent-text: #ffffff;
+  --border: #e5dce0;
+  --cover-bg: #efe8ec;
+  --placeholder-bg: linear-gradient(145deg, #f3e4eb, #e8dfe4);
+  --status-completed: #2e8b57;
+  --status-hiatus: #b87a1e;
+}
+
+/* System Light Mode fallback when set to Auto */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --background: #faf7f9;
+    --card: #ffffff;
+    --text: #211820;
+    --muted: #736871;
+    --accent: #d97a9b;
+    --accent-text: #ffffff;
+    --border: #e5dce0;
+    --cover-bg: #efe8ec;
+    --placeholder-bg: linear-gradient(145deg, #f3e4eb, #e8dfe4);
+    --status-completed: #2e8b57;
+    --status-hiatus: #b87a1e;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 35px 4%;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* LANGUAGE SWITCHER (TOP LEFT) */
+.lang-bar {
+  position: fixed;
+  top: 18px;
+  left: 24px;
+  z-index: 999;
+  margin: 0;
+}
+
+/* THEME SWITCHER (TOP RIGHT) */
+.theme-bar {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 999;
+  margin: 0;
+}
+
+.lang-toggle,
+.theme-toggle {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.lang-btn,
+.theme-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  padding: 5px 10px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-btn:hover,
+.theme-btn:hover {
+  color: var(--text);
+}
+
+.lang-btn.active,
+.theme-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: bold;
+}
+
+header {
+  text-align: center;
+  margin: 15px 0 35px;
+}
+
+h1 {
+  font-size: clamp(26px, 5vw, 43px);
+  margin: 0;
+  letter-spacing: -1px;
+}
+
+h1 span {
+  color: var(--accent);
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-top: 13px;
+  padding-bottom: 12px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 10px 20px 0;
+}
+
+.controls {
+  max-width: 900px;
+  margin: 0 auto 35px;
+}
+
+/* SEARCH BAR + CLEAR BUTTON */
+.search-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.search-box {
+  width: 100%;
+  padding: 15px 42px 15px 18px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 14px;
+  outline: none;
+  transition: background 0.25s, border-color 0.2s, color 0.25s;
+}
+
+.search-box:focus {
+  border-color: var(--accent);
+}
+
+.clear-search {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.2s, color 0.2s;
+}
+
+.clear-search.visible {
+  display: flex;
+}
+
+.clear-search:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* FILTER PILLS */
+.filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 1px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.pill-count {
+  font-size: 10px;
+  opacity: 0.78;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.16);
+}
+
+.filter-btn.active .pill-count {
+  background: rgba(0, 0, 0, 0.16);
+  opacity: 0.95;
+}
+
+/* SORTING OPTIONS */
+.sort-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.sort-select {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.2s, color 0.25s;
+}
+
+/* RESULTS BAR & ACTIVE FILTER SUMMARY */
+.results-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.results {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+  text-align: center;
+}
+
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.active-filter-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px 16px;
+  max-width: 1400px;
+  margin: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.2s, border-color 0.2s, background 0.25s;
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+  background: var(--cover-bg);
+}
+
+.cover-placeholder {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: var(--placeholder-bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  padding: 12px;
+}
+
+.card h2 {
+  font-size: 15px;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.status[data-status-type*="COMPLETED"] {
+  color: var(--status-completed);
+}
+
+.status[data-status-type*="HIATUS"] {
+  color: var(--status-hiatus);
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 50px 10px;
+  grid-column: 1 / -1;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.reset-btn {
+  margin-top: 14px;
+  padding: 9px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.reset-btn:hover {
+  filter: brightness(1.08);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 55px 0 15px;
+}
+
+/* BACK TO TOP */
+#backToTop {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 45px;
+  height: 45px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+}
+
+#backToTop.show {
+  display: flex;
+}
+
+#backToTop:hover {
+  filter: brightness(1.08);
+}
+
+/* MOBILE LAYOUT */
+@media (max-width: 600px) {
+  body {
+    padding: 46px 10px 24px;
+  }
+
+  .lang-bar {
+    top: 12px;
+    left: 12px;
+  }
+
+  .theme-bar {
+    top: 12px;
+    right: 12px;
+  }
+
+  .lang-toggle,
+  .theme-toggle {
+    padding: 2px;
+    gap: 1px;
+    border-radius: 16px;
+  }
+
+  .lang-btn,
+  .theme-btn {
+    padding: 4px 7px;
+    font-size: 8.5px;
+    letter-spacing: 0.5px;
+    border-radius: 14px;
+    white-space: nowrap;
+  }
+
+  header {
+    margin: 6px 0 22px;
+  }
+
+  .subtitle {
+    padding-bottom: 10px;
+    font-size: 11px;
+    letter-spacing: 2.2px;
+  }
+
+  .description {
+    margin: 10px 6px 0;
+    font-size: 12px;
+  }
+
+  .search-wrapper {
+    margin-bottom: 12px;
+  }
+
+  .search-box {
+    padding: 12px 42px 12px 14px;
+    font-size: 13px;
+  }
+
+  .clear-search {
+    width: 30px;
+    height: 30px;
+    right: 8px;
+    font-size: 16px;
+  }
+
+  /* Wrapped, non-clipped filter pills on mobile */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    overflow: visible;
+  }
+
+  .filter-btn {
+    padding: 6px 10px;
+    font-size: 9px;
+    letter-spacing: 0.6px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .pill-count {
+    font-size: 8.5px;
+    padding: 1px 5px;
+  }
+
+  .sort-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .card-content {
+    padding: 7px;
+  }
+
+  .card h2 {
+    font-size: 11px;
+  }
+
+  .status {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  #backToTop {
+    width: 42px;
+    height: 42px;
+    bottom: 18px;
+    right: 15px;
+  }
+}
+
+/* Unborn 8.0 Pink Pointer - https://www.cursors-4u.com/cursor/unborn-8-0-pink-pointer */
+* {
+  cursor: url('https://cdn.cursors-4u.net/previews/unborn-8-0-pink-pointer-19947d27-32.webp') 32 32, auto !important;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LANGUAGE SWITCHER (TOP LEFT) - Ajoute simplement d'autres <button> ici plus tard (ex: data-lang-choice="fr") -->
+<div class="lang-bar">
+  <div class="lang-toggle" role="group" aria-label="Language switcher">
+    <button type="button" class="lang-btn active" data-lang-choice="en">EN</button>
+    <button type="button" class="lang-btn" data-lang-choice="ko">한국어</button>
+  </div>
+</div>
+
+<!-- THEME SWITCHER (TOP RIGHT) -->
+<div class="theme-bar">
+  <div class="theme-toggle" role="group" aria-label="Theme switcher">
+    <button type="button" class="theme-btn active" data-theme-choice="auto" data-i18n="themeAuto">AUTO</button>
+    <button type="button" class="theme-btn" data-theme-choice="light" data-i18n="themeLight">LIGHT</button>
+    <button type="button" class="theme-btn" data-theme-choice="dark" data-i18n="themeDark">DARK</button>
+  </div>
+</div>
+
+<header>
+  <h1><span>BL</span>jang Index</h1>
+  <div class="subtitle">BY @APHRODIS.BLM</div>
+  <p class="description" id="headerDescription"></p>
+</header>
+
+<section class="controls">
+  <div class="search-wrapper">
+    <input
+      type="text"
+      id="search"
+      class="search-box"
+      placeholder="Search a BL here..."
+      aria-label="Search BL titles"
+    >
+    <button
+      type="button"
+      id="clearSearch"
+      class="clear-search"
+      aria-label="Clear search"
+      title="Clear search"
+    >&times;</button>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="sort-row">
+    <label for="sort" data-i18n="sortBy">SORT BY</label>
+    <select id="sort" class="sort-select">
+      <option value="az" data-i18n="sortAZ">Alphabetical (A–Z)</option>
+      <option value="za" data-i18n="sortZA">Alphabetical (Z–A)</option>
+      <option value="status" data-i18n="sortStatus">Status</option>
+      <option value="newest" data-i18n="sortNewest">Recently added</option>
+      <option value="oldest" data-i18n="sortOldest">Oldest added</option>
+    </select>
+  </div>
+</section>
+
+<main>
+  <div class="results-bar">
+    <p class="results" id="results"></p>
+    <div id="activeFilterSummary"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer data-i18n="footerText">
+  BLJANG INDEX &middot; BY @APHRODIS.BLM ON INSTAGRAM
+</footer>
+
+<button type="button" id="backToTop" aria-label="Back to top">&uarr;</button>
+
+<script>
+// ==========================================
+// TRANSLATIONS (EXTENSIBLE ARCHITECTURE)
+// Pour ajouter une langue plus tard :
+// 1. Duplique un bloc (ex: fr: { ... }) ci-dessous
+// 2. Ajoute <button type="button" class="lang-btn" data-lang-choice="fr">FR</button> dans .lang-toggle
+// ==========================================
+const TRANSLATIONS = {
+  en: {
+    htmlLang: "en",
+    locale: "en",
+    themeAuto: "AUTO",
+    themeLight: "LIGHT",
+    themeDark: "DARK",
+    descriptionHTML: "<b>Latest BL listings on Bunjang, one click away</b>. <br> Tap a cover below to check what's available.",
+    searchPlaceholder: "Search a BL here...",
+    searchAria: "Search BL titles",
+    clearSearchTitle: "Clear search",
+    filterAll: "ALL",
+    statuses: {
+      "✎ ONGOING": "✎ ONGOING",
+      "✔ COMPLETED": "✔ COMPLETED",
+      "⏸ ON HIATUS": "⏸ ON HIATUS"
+    },
+    sortBy: "SORT BY",
+    sortAZ: "Alphabetical (A–Z)",
+    sortZA: "Alphabetical (Z–A)",
+    sortStatus: "Status",
+    sortNewest: "Recently added",
+    sortOldest: "Oldest added",
+    resultsCount: count => `${count} BL ${count === 1 ? "title" : "titles"} found`,
+    clearFiltersTitle: "Clear active filters",
+    emptyText: "No BL titles found. Try another search.",
+    resetBtn: "Reset search & filter",
+    coverFallback: "COVER",
+    footerText: "BLJANG INDEX · BY @APHRODIS.BLM ON INSTAGRAM",
+    backToTopAria: "Back to top"
+  },
+  ko: {
+    htmlLang: "ko",
+    locale: "ko-KR",
+    themeAuto: "자동",
+    themeLight: "라이트",
+    themeDark: "다크",
+    descriptionHTML: "<b>번개장터 최신 BL 굿즈 매물, 클릭 한 번으로 확인하세요</b>. <br> 아래 표지를 누르면 바로 검색 결과로 이동합니다.",
+    searchPlaceholder: "BL 작품명을 검색하세요 (한국어 / 영어)...",
+    searchAria: "BL 작품 검색",
+    clearSearchTitle: "검색어 지우기",
+    filterAll: "전체",
+    statuses: {
+      "✎ ONGOING": "✎ 연재중",
+      "✔ COMPLETED": "✔ 완결",
+      "⏸ ON HIATUS": "⏸ 휴재"
+    },
+    sortBy: "정렬 기준",
+    sortAZ: "가나다 / 알파벳순 (A–Z)",
+    sortZA: "역순 (Z–A)",
+    sortStatus: "연재 상태순",
+    sortNewest: "최신 등록순",
+    sortOldest: "오래된 등록순",
+    resultsCount: count => `총 ${count}개의 BL 작품`,
+    clearFiltersTitle: "필터 초기화",
+    emptyText: "검색 결과가 없습니다. 다른 검색어를 입력해 보세요.",
+    resetBtn: "검색 및 필터 초기화",
+    coverFallback: "표지 없음",
+    footerText: "BLJANG INDEX · BY @APHRODIS.BLM ON INSTAGRAM",
+    backToTopAria: "맨 위로 이동"
+  }
+};
+
+let currentLang = localStorage.getItem("bljang-lang");
+if (!currentLang || !TRANSLATIONS[currentLang]) {
+  currentLang = navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en";
+}
+
+function t(key) {
+  return TRANSLATIONS[currentLang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+}
+
+function translateStatus(rawStatus) {
+  return TRANSLATIONS[currentLang]?.statuses?.[rawStatus] || rawStatus;
+}
+
+// ==========================================
+// THEME MANAGEMENT (SYSTEM + MANUAL OVERRIDE)
+// ==========================================
+const themeButtons = document.querySelectorAll(".theme-btn");
+
+function applyTheme(choice) {
+  if (choice === "light" || choice === "dark") {
+    document.documentElement.setAttribute("data-theme", choice);
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+
+  themeButtons.forEach(btn => {
+    const isActive = btn.dataset.themeChoice === choice;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+const savedTheme = localStorage.getItem("bljang-theme") || "auto";
+applyTheme(savedTheme);
+
+themeButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const choice = btn.dataset.themeChoice;
+    localStorage.setItem("bljang-theme", choice);
+    applyTheme(choice);
+  });
+});
+
+// ==========================================
+// YOUR BL DATABASE
+// Add, edit or remove entries in this section.
+// Optional:
+//   titleKr: '한국어 제목' (pour afficher le titre coréen en mode KR)
+//   addedAt: 'YYYY-MM-DD' (pour le tri par date)
+// ==========================================
+
+const blDatabase = [
+
+  { title: '2020', titleKr: '2020 (류하)', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6746796369707008/images/tall.jpg?updated=1782915400949&width=840', url: 'https://globalbunjang.com/search?q=2020 (류하)&sort=date' },
+  { title: '10 years', titleKr: '열 해', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011771899269231/images/tall.jpg?updated=1794294689643&width=840', url: 'https://globalbunjang.com/search?q=열 해&sort=date' },
+  { title: '1to10', titleKr: '원투텐', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5762033836163072/images/tall.webp?updated=1754633858296&width=840', url: 'https://globalbunjang.com/search?q=원투텐&sort=date' },
+  { title: 'A Blessed Night', titleKr: '은총의 밤', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011774368083882/images/tall.webp?updated=1776924677886&width=840', url: 'https://globalbunjang.com/search?q=은총의 밤&sort=date' },
+  { title: 'A First of Summers', titleKr: '처음의 여름', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011735278446593/images/tall.webp?updated=1793264603375&width=840', url: 'https://globalbunjang.com/search?q=처음의 여름&sort=date' },
+  { title: 'A Hunter\'s Stamina', titleKr: '헌터는 하룻밤에 10번…', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5283986956550144/images/tall.webp?updated=1750321139645&width=840', url: 'https://globalbunjang.com/search?q=헌터는 하룻밤에 10번…&sort=date' },
+  { title: 'A Lovely Meal', titleKr: '식후경', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011750228826645/images/tall.webp?updated=1784545832800&width=840', url: 'https://globalbunjang.com/search?q=식후경&sort=date' },
+  { title: 'A Tree Without Roots', titleKr: '뿌리 없는 나무', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/6416879410020352/images/tall.webp?updated=1794211213220&width=840', url: 'https://globalbunjang.com/search?q=뿌리 없는 나무&sort=date' },
+  { title: 'A Twisted Fate', titleKr: '어그러진 혼', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/6628436764459008/images/tall.webp?updated=1750747824840&width=840', url: 'https://globalbunjang.com/search?q=어그러진 혼&sort=date' },
+  { title: 'An Unsettling Scent', titleKr: '불쾌의 미학', statuses: ['✎ ONGOING'], cover: 'https://cdn.anisearch.fr/images/manga/cover/97/97232_600.webp', url: 'https://globalbunjang.com/search?q=불쾌의 미학&sort=date' },
+  { title: 'Arts Manz', titleKr: '아츠맨즈', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6057586812190720/images/tall.webp?updated=1773035322415&width=840', url: 'https://globalbunjang.com/search?q=아츠맨즈&sort=date' },
+  { title: 'Backlight', titleKr: '백라이트', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5995955157270528/images/tall.webp?updated=1786424543898&width=840', url: 'https://globalbunjang.com/search?q=백라이트&sort=date' },
+  { title: 'Bad Apple', titleKr: '배드 애플', statuses: ['✎ ONGOING'], cover: 'https://cdn.anisearch.fr/images/manga/cover/93/93624_600.webp', url: 'https://globalbunjang.com/search?q=배드 애플&sort=date' },
+  { title: 'Be the Good to My Bad', titleKr: '배드 키드 굿 파트너', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i484374.jpg', url: 'https://globalbunjang.com/search?q=배드 키드 굿 파트너&sort=date' },
+  { title: 'Between Fate and Fortune', titleKr: '우연과 필연 사이', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4748702397562880/images/tall.webp?updated=1781585427473&width=840', url: 'https://globalbunjang.com/search?q=우연과 필연 사이&sort=date' },
+  { title: 'Between The Lines', titleKr: '공과 사는 구분해!', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/6288197301370880/images/tall.webp?updated=1780018444473&width=840', url: 'https://globalbunjang.com/search?q=공과 사는 구분해!&sort=date' },
+  { title: 'Beware the Ides of March', titleKr: '3월의 보름을 조심하라', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5776955118256128/images/tall.webp?updated=1761694803550&width=840', url: 'https://globalbunjang.com/search?q=3월의 보름을 조심하라&sort=date' },
+  { title: 'Biscuit', titleKr: '비스킷', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011766386779818/images/tall.webp?updated=1787732120286&width=840', url: 'https://globalbunjang.com/search?q=비스킷&sort=date' },
+  { title: 'Bittersour', titleKr: '시거나 떫거나', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011774366785169/images/tall.webp?updated=1784196689990&width=840', url: 'https://globalbunjang.com/search?q=시거나 떫거나&sort=date' },
+  { title: 'BJ Alex', titleKr: 'BJ 알렉스', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5602981577883648/images/tall.webp?updated=1788401559874&width=840', url: 'https://globalbunjang.com/search?q=BJ 알렉스&sort=date' },
+  { title: 'Blind Play', titleKr: '블라인드 플레이', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6302477324713984/images/tall.webp?updated=1740636082939&width=840', url: 'https://globalbunjang.com/search?q=블라인드 플레이&sort=date' },
+  { title: 'Bloodbound', titleKr: '피보다 진한 가이드', statuses: ['✎ ONGOING'], cover: 'https://cdn.anisearch.fr/images/manga/cover/95/95682_600.webp', url: 'https://globalbunjang.com/search?q=피보다 진한 가이드&sort=date' },
+  { title: 'Blossoms of the White Night', titleKr: '백야의 꽃길', statuses: ['⏸ ON HIATUS'], cover: 'https://cdn.anisearch.fr/images/manga/cover/98/98388_600.webp', url: 'https://globalbunjang.com/search?q=백야의 꽃길&sort=date' },
+  { title: 'Borderline', titleKr: '미혹의 경계', statuses: ['✎ ONGOING'], cover: 'https://cdn.mangaupdates.com/image/i530718.png', url: 'https://globalbunjang.com/search?q=미혹의 경계&sort=date' },
+  { title: 'Boredom Advisory', titleKr: '권태주의보', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011774365702911/images/tall.webp?updated=1789717768600&width=840', url: 'https://globalbunjang.com/search?q=권태주의보&sort=date' },
+  { title: 'Broken Bloodline', titleKr: '종가 브레이커', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011766390156228/images/tall.jpg?updated=1786695665380&width=840', url: 'https://globalbunjang.com/search?q=종가 브레이커&sort=date' },
+  { title: 'Can\'t Think Straight', titleKr: '선 넘는 사이', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4706873855770624/images/tall.webp?updated=1770868010177&width=840', url: 'https://globalbunjang.com/search?q=선 넘는 사이&sort=date' },
+  { title: 'Checkmate', titleKr: '체크메이트', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i502674.jpg', url: 'https://globalbunjang.com/search?q=체크메이트&sort=date' },
+  { title: 'Cherry Blossoms After Winter', titleKr: '겨울지나벚꽃', statuses: ['✎ ONGOING'], cover: 'https://cdn.mangaupdates.com/image/i530509.jpg', url: 'https://globalbunjang.com/search?q=겨울지나벚꽃&sort=date' },
+  { title: 'Codename: GHOST', titleKr: '유령의 창', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i510582.jpg', url: 'https://globalbunjang.com/search?q=유령의 창&sort=date' },
+  { title: 'Cottage Garden', titleKr: '코티지 가든', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i520415.jpg', url: 'https://globalbunjang.com/search?q=코티지 가든&sort=date' },
+  { title: 'Count Tachibana', titleKr: '타치바나 백작', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5654562227945472/images/tall.webp?updated=1729581434642&width=840', url: 'https://globalbunjang.com/search?q=타치바나 백작&sort=date' },
+  { title: 'Courtside Courtship', titleKr: '러브 올 플레이', statuses: ['✎ ONGOING'], cover: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSg8F-NddCVQaIDdb77yyp62rHkmY_uIOGg-FGXGGQxZZnBeV8onuqix_I&s=10', url: 'https://globalbunjang.com/search?q=러브 올 플레이&sort=date' },
+  { title: 'Cry Me a River', titleKr: '애욕', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5027389812572160/images/tall.webp?updated=1780680060424&width=840', url: 'https://globalbunjang.com/search?q=애욕&sort=date' },
+  { title: 'Dawn of the Dragon', titleKr: '새벽, 구름, 강', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i473468.png', url: 'https://globalbunjang.com/search?q=새벽, 구름, 강&sort=date' },
+  { title: 'Dear. 00', titleKr: '디어제로제로', statuses: ['✎ ONGOING'], cover: 'https://cdn.thestorygraph.com/evk00d0xs79dle9rpwz57lw6lv7s', url: 'https://globalbunjang.com/search?q=디어제로제로&sort=date' },
+  { title: 'December', titleKr: '12 월', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i511536.jpg', url: 'https://globalbunjang.com/search?q=12 월&sort=date' },
+  { title: 'Define the Relationship', titleKr: '디파인 더 릴레이션십', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i539790.jpg', url: 'https://globalbunjang.com/search?q=디파인 더 릴레이션십&sort=date' },
+  { title: 'Desire Me If You Can', titleKr: '디자이어 미 이프 유 캔', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011785229505063/images/tall.webp?updated=1785402089277&width=840', url: 'https://globalbunjang.com/search?q=디자이어 미 이프 유 캔&sort=date' },
+  { title: 'Diamond Dust', titleKr: '다이아몬드 더스트', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011761544856310/images/tall.webp?updated=1764304864530&width=840', url: 'https://globalbunjang.com/search?q=다이아몬드 더스트&sort=date' },
+  { title: 'Dirty High', titleKr: '더티 하이', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i525811.png', url: 'https://globalbunjang.com/search?q=더티 하이&sort=date' },
+  { title: 'Diss Love', titleKr: '디스 러브', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5631323095105536/images/tall.webp?updated=1794543264740&width=840', url: 'https://globalbunjang.com/search?q=디스 러브&sort=date' },
+  { title: 'Do You Still Like Me?', titleKr: '그래도,좋아해?', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5110450019958784/images/tall.webp?updated=1781585434960&width=840', url: 'https://globalbunjang.com/search?q=그래도,좋아해?&sort=date' },
+  { title: 'Dreadful Night', titleKr: '드레드풀 나잇', statuses: ['✎ ONGOING'], cover: 'https://cdn.mangaupdates.com/image/i511291.jpg', url: 'https://globalbunjang.com/search?q=드레드풀 나잇&sort=date' },
+  { title: 'Driver\'s High', titleKr: '드라이버스 하이', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5599091630473216/images/tall.webp?updated=1773095294229&width=840', url: 'https://globalbunjang.com/search?q=드라이버스 하이&sort=date' },
+  { title: 'Error Detected', titleKr: '오류탐구영역', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011750835666738/images/tall.webp?updated=1779953877252&width=840', url: 'https://globalbunjang.com/search?q=오류탐구영역&sort=date' },
+  { title: 'Familiver Relations', titleKr: '가족간계증명서', statuses: ['✎ ONGOING'], cover: 'https://cdn.mangaupdates.com/image/i537255.png', url: 'https://globalbunjang.com/search?q=가족간계증명서&sort=date' },
+  { title: 'Fate Makes No Mistakes', titleKr: '도깨비도수풀이있어야모인다', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6656829320200192/images/tall.webp?updated=1781585442331&width=840', url: 'https://globalbunjang.com/search?q=도깨비도수풀이있어야모인다&sort=date' },
+  { title: 'Feel My Benefit', titleKr: '필 마이 베네핏', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011735536272023/images/tall.jpg?updated=1752218017409&width=840', url: 'https://globalbunjang.com/search?q=필 마이 베네핏&sort=date' },
+  { title: 'FIVE', titleKr: '파이브', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011793154748962/images/tall.webp?updated=1793772262859&width=840', url: 'https://globalbunjang.com/search?q=파이브&sort=date' },
+  { title: 'FlashLight', titleKr: '플래시라이트', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/6566171198554112/images/tall.webp?updated=1787292299450&width=840', url: 'https://globalbunjang.com/search?q=플래시라이트&sort=date' },
+  { title: 'Flip Turn', titleKr: '플립턴', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011750836041276/images/tall.webp?updated=1791768725497&width=840', url: 'https://globalbunjang.com/search?q=플립턴&sort=date' },
+  { title: 'From Daybreak Unto Thee', titleKr: '여명이 그대에게 있으라', statuses: ['✎ ONGOING'], cover: 'https://i.redd.it/8dqs23uxofth1.jpeg', url: 'https://globalbunjang.com/search?q=여명이 그대에게 있으라&sort=date' },
+  { title: 'Fuckpect Buddy', titleKr: '퍼펙트 버디', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i499085.jpg', url: 'https://globalbunjang.com/search?q=퍼펙트 버디&sort=date' },
+  { title: 'Full Book', titleKr: '풀북', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011763537468306/images/tall.webp?updated=1789721302592&width=840', url: 'https://globalbunjang.com/search?q=풀북&sort=date' },
+  { title: 'Full Volume', titleKr: '마이크없이도 들려', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6693765043781632/images/tall.webp?updated=1733447976784&width=840', url: 'https://globalbunjang.com/search?q=마이크없이도 들려&sort=date' },
+  { title: 'Gale of the God', titleKr: '바라메 강림하여 주소서', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011735536899166/images/tall.webp?updated=1791768723599&width=840', url: 'https://globalbunjang.com/search?q=바라메 강림하여 주소서&sort=date' },
+  { title: 'Ghostly Vendetta', titleKr: '구원령', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4972989513531392/images/tall.webp?updated=1781585434978&width=840', url: 'https://globalbunjang.com/search?q=구원령&sort=date' },
+  { title: 'Gig of the Day', titleKr: '일간알바', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5505234832130048/images/tall.webp?updated=1766559077350&width=840', url: 'https://globalbunjang.com/search?q=일간알바&sort=date' },
+  { title: 'Go, Hosik, Go!', titleKr: '호식이 이야기', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5647490212888576/images/tall.jpg?updated=1766724402587&width=840', url: 'https://globalbunjang.com/search?q=호식이 이야기&sort=date' },
+  { title: 'Golden Bells and Dragon Scales', titleKr: '개나리가 떨어진 길', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011730263695705/images/tall.webp?updated=1775777828280&width=840', url: 'https://globalbunjang.com/search?q=개나리가 떨어진 길&sort=date' },
+  { title: 'Guiding Me Mad', titleKr: '환장의 가이딩', statuses: ['⏸ ON HIATUS'], cover: 'https://static.wikia.nocookie.net/yaoiboyslove/images/c/ca/S1_Cover%2C_Guiding_Me_Mad.jpg/revision/latest?cb=20260919113959', url: 'https://globalbunjang.com/search?q=환장의 가이딩&sort=date' },
+  { title: 'Haunted By Desire', titleKr: '귀태', statuses: ['✔ COMPLETED'], cover: 'https://static.wikia.nocookie.net/yaoiboyslove/images/5/5b/Haunted-by-desire.jpg/revision/latest?cb=20210514144840', url: 'https://globalbunjang.com/search?q=귀태&sort=date' },
+  { title: 'Heat and Run', titleKr: '히트앤런', statuses: ['✔ COMPLETED'], cover: 'https://img.wattpad.com/5cb7db86d458c2fa494557c93d4f751c79d85768/68747470733a2f2f73332e616d617a6f6e6177732e636f6d2f776174747061642d6d656469612d736572766963652f53746f7279496d6167652f37554963696368733942706875413d3d2d34392e313831633038356563313664313638623339333931393633353230302e6a7067', url: 'https://globalbunjang.com/search?q=히트앤런&sort=date' },
+  { title: 'Heesu in Class 2', titleKr: '2반 이희수', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5810431253938176/images/tall.webp?updated=1595829117369&width=840', url: 'https://globalbunjang.com/search?q=2반 이희수&sort=date' },
+  { title: 'High Clear', titleKr: '하이 클리어', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6588798335778816/images/tall.webp?updated=1719559074641&width=840', url: 'https://globalbunjang.com/search?q=하이 클리어&sort=date' },
+  { title: 'High School Salty Heart', titleKr: '하이스쿨 솔티 하트', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011763537900875/images/tall.webp?updated=1765352213781&width=840', url: 'https://globalbunjang.com/search?q=하이스쿨 솔티 하트&sort=date' },
+  { title: 'Hit Me Hard', titleKr: '힛 미 하드', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011769062337236/images/tall.webp?updated=1780660576492&width=840', url: 'https://globalbunjang.com/search?q=힛 미 하드&sort=date' },
+  { title: 'Hold Over You', titleKr: '이물의 집에', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/5653624592728064/images/tall.jpg?updated=1783390408484&width=840', url: 'https://globalbunjang.com/search?q=이물의 집에&sort=date' },
+  { title: 'Honey Bear', titleKr: '허니베어', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i517375.jpg', url: 'https://globalbunjang.com/search?q=허니베어&sort=date' },
+  { title: 'Honey Trouble', titleKr: '허니 트러블', statuses: ['✎ ONGOING'], cover: 'https://cdn.anisearch.fr/images/manga/cover/81/81988_600.webp', url: 'https://globalbunjang.com/search?q=허니 트러블&sort=date' },
+  { title: 'Hook, Line, and Sinker', titleKr: '횟집사장의 첫사랑은 인어입니다', statuses: ['✔ COMPLETED'], cover: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcScPta0jqTJO0n0vrQrVhIXBnZpEic58uuYdq8--TJQAA&s=10', url: 'https://globalbunjang.com/search?q=횟집사장의 첫사랑은 인어입니다&sort=date' },
+  { title: 'Hooked and Cooked', titleKr: '낚이고 볶이고', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5435864154046464/images/tall.webp?updated=1784593440356&width=840', url: 'https://globalbunjang.com/search?q=낚이고 볶이고&sort=date' },
+  { title: 'How to Win over Your Crush', titleKr: '짝필법', statuses: ['✔ COMPLETED'], cover: 'https://cdn.thestorygraph.com/zkr12w8zlfx8n9x7ohdm2o3fm7na', url: 'https://globalbunjang.com/search?q=짝필법&sort=date' },
+  { title: 'In Your Wake', titleKr: '파도의 해안', statuses: ['⏸ ON HIATUS'], cover: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwLQZ2kpM5mN7dStvQfG1Ml0h_PfMXvCSPrXt5aKC_pA&s=10', url: 'https://globalbunjang.com/search?q=파도의 해안&sort=date' },
+  { title: 'Instant Family', titleKr: '인스턴트 패밀리', statuses: ['✔ COMPLETED'], cover: 'https://cdn.anisearch.fr/images/manga/cover/82/82062_600.webp', url: 'https://globalbunjang.com/search?q=인스턴트 패밀리&sort=date' },
+  { title: 'Jinx', titleKr: '징크스', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5157666373304320/images/tall.webp?updated=1786424564621&width=840', url: 'https://globalbunjang.com/search?q=징크스&sort=date' },
+  { title: 'Kick Off', titleKr: '킥오프', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5347938565160960/images/tall.webp?updated=1710146111502&width=840', url: 'https://globalbunjang.com/search?q=킥오프&sort=date' },
+  { title: 'Kill Me if You Can', titleKr: '죽이는 관계', statuses: ['⏸ ON HIATUS'], cover: 'https://skoob.s3.amazonaws.com/livros/122460384/KILL_ME_IF_YOU_CAN_1717082240122460384SK-V11717082241B.jpg', url: 'https://globalbunjang.com/search?q=죽이는 관계&sort=date' },
+  { title: 'Killer Crush', titleKr: '킬러가 사랑에 빠졌을 때', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6713655046766592/images/tall.webp?updated=1774923246661&width=840', url: 'https://globalbunjang.com/search?q=킬러가 사랑에 빠졌을 때&sort=date' },
+  { title: 'Killing Stalking', titleKr: '킬링 스토킹', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6019162930675712/images/tall.webp?updated=1730254156561&width=840', url: 'https://globalbunjang.com/search?q=킬링 스토킹&sort=date' },
+  { title: 'Kiss Me If You Can', titleKr: '키스미이프유캔', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011742948438487/images/tall.webp?updated=1793264594223&width=840', url: 'https://globalbunjang.com/search?q=키스미이프유캔&sort=date' },
+  { title: 'Legs That Won\'t Walk', titleKr: '걷지 않는 다리', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5873022846697472/images/tall.webp?updated=1786067044787&width=840', url: 'https://globalbunjang.com/search?q=걷지 않는 다리&sort=date' },
+  { title: 'Limited Run', titleKr: '리미티드런', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6429383008256000/images/tall.webp?updated=1757401177364&width=840', url: 'https://globalbunjang.com/search?q=리미티드런&sort=date' },
+  { title: 'Liveta', titleKr: '리베타', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5112761258672128/images/tall.webp?updated=1738894026407&width=840', url: 'https://globalbunjang.com/search?q=리베타&sort=date' },
+  { title: 'Lost in the Cloud', titleKr: '클라우드', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6509376108298240/images/tall.webp?updated=1743737402527&width=840', url: 'https://globalbunjang.com/search?q=클라우드&sort=date' },
+  { title: 'Love is an Illusion!', titleKr: '사랑은 환상!', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5651768999542784/images/tall.webp?updated=1694506292614&width=840', url: 'https://globalbunjang.com/search?q=사랑은 환상!&sort=date' },
+  { title: 'Love is an Illusion! - Superstar', titleKr: '사랑은 환상! 슈퍼스타', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011732497935624/images/tall.webp?updated=1758100351392&width=840', url: 'https://globalbunjang.com/search?q=사랑은 환상! 슈퍼스타&sort=date' },
+  { title: 'Love or Hate', titleKr: '러브오어헤이트가', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6253197181714432/images/tall.webp?updated=1789697690991&width=840', url: 'https://globalbunjang.com/search?q=러브오어헤이트가&sort=date' },
+  { title: 'Love Plan', titleKr: '연심계획', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i539330.jpg', url: 'https://globalbunjang.com/search?q=연심계획&sort=date' },
+  { title: 'Love Remedy', titleKr: '러브레미디', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5579130872725504/images/tall.webp?updated=1762300999693&width=840', url: 'https://globalbunjang.com/search?q=러브레미디&sort=date' },
+  { title: 'Low Tide in Twilight', titleKr: '물가의 밤', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i521438.jpg', url: 'https://globalbunjang.com/search?q=물가의 밤&sort=date' },
+  { title: 'Lucky in Love', titleKr: '내 생애 최고의 행운', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i473536.jpg', url: 'https://globalbunjang.com/search?q=내 생애 최고의 행운&sort=date' },
+  { title: 'Lust and Found', titleKr: '고추실종사건', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011760926563937/images/tall.webp?updated=1780367973312&width=840', url: 'https://globalbunjang.com/search?q=고추실종사건&sort=date' },
+  { title: 'Mad Place', titleKr: '매드 플레이스', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5789499915567104/images/tall.webp?updated=1761694664570&width=840', url: 'https://globalbunjang.com/search?q=매드 플레이스&sort=date' },
+  { title: 'Master-Peace', titleKr: '주의 평화', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011760926568243/images/tall.webp?updated=1766127476154&width=840', url: 'https://globalbunjang.com/search?q=주의 평화&sort=date' },
+  { title: 'MBB (My Bad Boss)', titleKr: '마이 배드 보스', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011779868694627/images/tall.webp?updated=1782713168940&width=840', url: 'https://globalbunjang.com/search?q=마이 배드 보스&sort=date' },
+  { title: 'Melting Point', titleKr: '해빙곡선', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011740734470642/images/tall.webp?updated=1781508817863&width=840', url: 'https://globalbunjang.com/search?q=해빙곡선&sort=date' },
+  { title: 'Minty Fresh', titleKr: '박하사탕', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011766384561215/images/tall.webp?updated=1790756133593&width=840', url: 'https://globalbunjang.com/search?q=박하사탕&sort=date' },
+  { title: 'Miscreants and Mayhem', titleKr: '개차반', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5695897095438336/images/tall.webp?updated=1764034613340&width=840', url: 'https://globalbunjang.com/search?q=개차반&sort=date' },
+  { title: 'Moonlighting', titleKr: '밤은 부드러워라', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011777255802325/images/tall.webp?updated=1779242714724&width=840', url: 'https://globalbunjang.com/search?q=밤은 부드러워라&sort=date' },
+  { title: 'Mr. 100% Perfect!', titleKr: '백퍼센트 클린업', statuses: ['✔ COMPLETED'], cover: 'https://us-a.tapas.io/sa/79/c25f61bb-467d-4bb8-87fd-9da644504c92_z.jpg', url: 'https://globalbunjang.com/search?q=백퍼센트 클린업&sort=date' },
+  { title: 'My Jumbo Babe', titleKr: '형, 나 살찐 거 같아?', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i502537.jpg', url: 'https://globalbunjang.com/search?q=형, 나 살찐 거 같아?&sort=date' },
+  { title: 'My Suha', titleKr: '나의 수하', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6612424308359168/images/tall.webp?updated=1735021032930&width=840', url: 'https://globalbunjang.com/search?q=나의 수하&sort=date' },
+  { title: 'Netkama PUNCH!!!', titleKr: '넷카마 펀치!!!', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i538653.png', url: 'https://globalbunjang.com/search?q=넷카마 펀치!!!&sort=date' },
+  { title: 'Nice to See You', titleKr: '너무 가까운 이웃', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011779864568805/images/tall.webp?updated=1781742936890&width=840', url: 'https://globalbunjang.com/search?q=너무 가까운 이웃&sort=date' },
+  { title: 'No Love Zone', titleKr: '연애제한구역', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6139890276564992/images/tall.webp?updated=1764125329681&width=840', url: 'https://globalbunjang.com/search?q=연애제한구역&sort=date' },
+  { title: 'Odd Love', titleKr: '외사랑', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6202943859916800/images/tall.webp?updated=1771462549190&width=840', url: 'https://globalbunjang.com/search?q=외사랑&sort=date' },
+  { title: 'Off-Track', titleKr: '오프트랙', statuses: ['✎ ONGOING'], cover: 'https://cdn1.booknode.com/book_cover/5449/full/off-track-5448847.jpg', url: 'https://globalbunjang.com/search?q=오프트랙&sort=date' },
+  { title: 'On or Off', titleKr: '온 오어 오프', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i511098.jpg', url: 'https://globalbunjang.com/search?q=온 오어 오프&sort=date' },
+  { title: 'One Summer Day', titleKr: '여름 하늘 소낙비', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/6014076529213440/images/tall.webp?updated=1782715460758&width=840', url: 'https://globalbunjang.com/search?q=여름 하늘 소낙비&sort=date' },
+  { title: 'One-Room TA', titleKr: '원룸 조교님', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011760926566874/images/tall.webp?updated=1775427922528&width=840', url: 'https://globalbunjang.com/search?q=원룸 조교님&sort=date' },
+  { title: 'Only Virgins Left Alive', titleKr: '동정이 아니면 죽어야 해요', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6353908216430592/images/tall.webp?updated=1685087016579&width=840', url: 'https://globalbunjang.com/search?q=동정이 아니면 죽어야 해요&sort=date' },
+  { title: 'Opposites Attract', titleKr: '상극', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i515661.jpg', url: 'https://globalbunjang.com/search?q=상극&sort=date' },
+  { title: 'Our Sunny Days', titleKr: '해 뜨는 집', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/5153313782562816/images/tall.webp?updated=1791877550991&width=840', url: 'https://globalbunjang.com/search?q=해 뜨는 집&sort=date' },
+  { title: 'Painter of the Night', titleKr: '야화첩', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5046377995173888/images/tall.webp?updated=1784705349829&width=840', url: 'https://globalbunjang.com/search?q=야화첩&sort=date' },
+  { title: 'Paws & Claws', titleKr: '강건마', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011732688407495/images/tall.webp?updated=1781134651128&width=840', url: 'https://globalbunjang.com/search?q=강건마&sort=date' },
+  { title: 'Pearl Boy', titleKr: '조개소년', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4873172579319808/images/tall.webp?updated=1794210882352&width=840', url: 'https://globalbunjang.com/search?q=조개소년&sort=date' },
+  { title: 'Pearl Boy : Ignite the Dawn', titleKr: '발화', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011753832383718/images/tall.webp?updated=1773985923112&width=840', url: 'https://globalbunjang.com/search?q=발화&sort=date' },
+  { title: 'Pole of inaccessibility', titleKr: '도달불능점', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011738721428077/images/tall.webp?updated=1744781008102&width=840', url: 'https://globalbunjang.com/search?q=도달불능점&sort=date' },
+  { title: 'Pond Where Flowers Fall', titleKr: '꽃이 지는 연못', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011736297961002/images/tall.webp?updated=1770354268442&width=840', url: 'https://globalbunjang.com/search?q=꽃이 지는 연못&sort=date' },
+  { title: 'Punch Drunk Love', titleKr: '펀치 드렁크 러브', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4797817599361024/images/tall.webp?updated=1789955190904&width=840', url: 'https://globalbunjang.com/search?q=펀치 드렁크 러브&sort=date' },
+  { title: 'Pure Intentions', titleKr: '순정을 사수하라!', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011758244288115/images/tall.webp?updated=1787018705824&width=840', url: 'https://globalbunjang.com/search?q=순정을 사수하라!&sort=date' },
+  { title: 'R2R : Run to Red', titleKr: '알투알', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011771900174567/images/tall.webp?updated=1772752396374&width=840', url: 'https://globalbunjang.com/search?q=알투알&sort=date' },
+  { title: 'Red Thread Quest', titleKr: '홍실퀘스트', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/7011747805893275/images/tall.webp?updated=1784712352904&width=840', url: 'https://globalbunjang.com/search?q=홍실퀘스트&sort=date' },
+  { title: 'Revenge', titleKr: '역지사지', statuses: ['✎ ONGOING'], cover: 'https://cdn.anisearch.fr/images/manga/cover/91/91701_600.webp', url: 'https://globalbunjang.com/search?q=역지사지&sort=date' },
+  { title: 'Rix Vanus', titleKr: '릭스베이누스', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i502379.jpg', url: 'https://globalbunjang.com/search?q=릭스베이누스&sort=date' },
+  { title: 'Roses and Champagne', titleKr: '장샴', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6104703672975360/images/tall.webp?updated=1749707991290&width=840', url: 'https://globalbunjang.com/search?q=장샴&sort=date' },
+  { title: 'Sadistic Beauty', titleKr: '새디스틱 뷰티', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011747806325405/images/tall.webp?updated=1750834144709&width=840', url: 'https://globalbunjang.com/search?q=새디스틱 뷰티&sort=date' },
+  { title: 'Save the Dae', titleKr: '월요일의 구원자', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/6581006552465408/images/tall.webp?updated=1791448185681&width=840', url: 'https://globalbunjang.com/search?q=월요일의 구원자&sort=date' },
+  { title: 'Scent and Sensibility', titleKr: '향의 경계', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4923107564519424/images/tall.webp?updated=1764297781340&width=840', url: 'https://globalbunjang.com/search?q=향의 경계&sort=date' },
+  { title: 'Seeing Double', titleKr: '라온의 남자', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4671345701224448/images/tall.webp?updated=1655713757377&width=840', url: 'https://globalbunjang.com/search?q=라온의 남자&sort=date' },
+  { title: 'Sergeant, could you pick up the soap?', titleKr: '하사님, 비누 주워주시겠습니까?', statuses: ['✎ ONGOING'], cover: 'https://toonz.to/uploads/covers/sergeant-could-you-pick-up-the-soap.webp', url: 'https://globalbunjang.com/search?q=하사님, 비누 주워주시겠습니까?&sort=date' },
+  { title: 'Seven Sundays', titleKr: '일곱번의 선데이', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011745890568008/images/tall.webp?updated=1754612578722&width=840', url: 'https://globalbunjang.com/search?q=일곱번의 선데이&sort=date' },
+  { title: 'Shutline', titleKr: '셔트라인', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5773008427089920/images/tall.webp?updated=1792372169341&width=840', url: 'https://globalbunjang.com/search?q=셔트라인&sort=date' },
+  { title: 'Sin Flower', titleKr: '사화', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5568813749043200/images/tall.webp?updated=1730256016960&width=840', url: 'https://globalbunjang.com/search?q=사화&sort=date' },
+  { title: 'Sketch', titleKr: '스케치', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5396525107445760/images/tall.webp?updated=1794986342492&width=840', url: 'https://globalbunjang.com/search?q=스케치&sort=date' },
+  { title: 'Slammer Dogs', titleKr: '교도소의 개들', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6140415365545984/images/tall.webp?updated=1775519361840&width=840', url: 'https://globalbunjang.com/search?q=교도소의 개들&sort=date' },
+  { title: 'Smyrna and Capri', titleKr: '스미르나 앤 카프리', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i524164.jpg', url: 'https://globalbunjang.com/search?q=스미르나 앤 카프리&sort=date' },
+  { title: 'Speak of the devil', titleKr: '스피크오브더데블', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i477041.jpg', url: 'https://globalbunjang.com/search?q=스피크오브더데블&sort=date' },
+  { title: 'Spinach Bouquet', titleKr: '시금치 꽃다발', statuses: ['⏸ ON HIATUS'], cover: 'https://cdn.mangaupdates.com/image/i541009.jpg', url: 'https://globalbunjang.com/search?q=시금치 꽃다발&sort=date' },
+  { title: 'Steel Under Silk', titleKr: '칼과 꽃', statuses: ['⏸ ON HIATUS'], cover: 'https://cdn.mangaupdates.com/image/i517784.jpg', url: 'https://globalbunjang.com/search?q=칼과 꽃&sort=date' },
+  { title: 'Stranger Than Friends', titleKr: '남보다 못한 사이', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6620872781922304/images/tall.webp?updated=1781586672830&width=840', url: 'https://globalbunjang.com/search?q=남보다 못한 사이&sort=date' },
+  { title: 'Sugar Trap', titleKr: '슈가트랩', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/6702614300524544/images/tall.webp?updated=1781486849674&width=840', url: 'https://globalbunjang.com/search?q=슈가트랩&sort=date' },
+  { title: 'Sunnyside Daycare Classmates', titleKr: '햇님반유치원동기', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5144383779438592/images/tall.webp?updated=1789004333687&width=840', url: 'https://globalbunjang.com/search?q=햇님반유치원동기&sort=date' },
+  { title: 'Surge Towards You', titleKr: '너를 찾는 파도', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i532831.jpg', url: 'https://globalbunjang.com/search?q=너를 찾는 파도&sort=date' },
+  { title: 'Swallow You Whole', titleKr: '제물남편', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011732684696352/images/tall.webp?updated=1782087039543&width=840', url: 'https://globalbunjang.com/search?q=제물남편&sort=date' },
+  { title: 'Sweeten the Deal', titleKr: '짝사랑 랑데부', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i475767.jpg', url: 'https://globalbunjang.com/search?q=짝사랑 랑데부&sort=date' },
+  { title: 'Take Me In', titleKr: '엎질러진 피', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011740545871633/images/tall.jpg?updated=1743494046859&width=840', url: 'https://globalbunjang.com/search?q=엎질러진 피&sort=date' },
+  { title: 'Taming the Tiger', titleKr: '눈에 범이 서리다', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i510864.jpg', url: 'https://globalbunjang.com/search?q=눈에 범이 서리다&sort=date' },
+  { title: 'That Secretive S.O.B.', titleKr: '비밀이 많은 XX', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i512796.jpg', url: 'https://globalbunjang.com/search?q=비밀이 많은 XX&sort=date' },
+  { title: 'The Beast of Bahal Never Misses its Prey', titleKr: '바할의 짐승은 먹잇감을 놓치지 않는다', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011753151710500/images/tall.webp?updated=1782977344793&width=840', url: 'https://globalbunjang.com/search?q=바할의 짐승은 먹잇감을 놓치지 않는다&sort=date' },
+  { title: 'The Black Steed', titleKr: '검은 목마', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011785228296189/images/tall.webp?updated=1786067051252&width=840', url: 'https://globalbunjang.com/search?q=검은 목마&sort=date' },
+  { title: 'The Dangerous Convenience Store', titleKr: '위험한 편의점', statuses: ['✔ COMPLETED'], cover: 'https://cdn.mangaupdates.com/image/i508685.jpg', url: 'https://globalbunjang.com/search?q=위험한 편의점&sort=date' },
+  { title: 'The Fallen Lamb', titleKr: '추락하는 양', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011756106362109/images/tall.webp?updated=1757057894476&width=840', url: 'https://globalbunjang.com/search?q=추락하는 양&sort=date' },
+  { title: 'The Ghost\'s Nocturne', titleKr: '귀야곡', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5201974722363392/images/tall.webp?updated=1749709372784&width=840', url: 'https://globalbunjang.com/search?q=귀야곡&sort=date' },
+  { title: 'The Heart of the Lotus', titleKr: '연의 기록', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/5302947513303040/images/tall.webp?updated=1790925377593&width=840', url: 'https://globalbunjang.com/search?q=연의 기록&sort=date' },
+  { title: 'The Hounds of Sisyphus', titleKr: '시시포스의 개들', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011738729501509/images/tall.webp?updated=1775169791120&width=840', url: 'https://globalbunjang.com/search?q=시시포스의 개들&sort=date' },
+  { title: 'The Leashed', titleKr: '더 리쉬드', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011788107856878/images/tall.webp?updated=1790065422580&width=840', url: 'https://globalbunjang.com/search?q=더 리쉬드&sort=date' },
+  { title: 'The Pawn\'s Revenge', titleKr: '기물들의 세계', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4922548498530304/images/tall.webp?updated=1787017604525&width=840', url: 'https://globalbunjang.com/search?q=기물들의 세계&sort=date' },
+  { title: 'The Pest on My Shoulder', titleKr: '어깨 위의 불청객', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6603181743472640/images/tall.webp?updated=1757303138589&width=840', url: 'https://globalbunjang.com/search?q=어깨 위의 불청객&sort=date' },
+  { title: 'The Rite of Prayer', titleKr: '기원의 제', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011760926564684/images/tall.webp?updated=1779070733819&width=840', url: 'https://globalbunjang.com/search?q=기원의 제&sort=date' },
+  { title: 'The Ron Project', titleKr: '론 프로젝트', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011768885350461/images/tall.webp?updated=1772092189944&width=840', url: 'https://globalbunjang.com/search?q=론 프로젝트&sort=date' },
+  { title: 'The Sacred Serpent\'s Seduction', titleKr: '신을품는방법', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5515561904308224/images/tall.webp?updated=1773194304853&width=840', url: 'https://globalbunjang.com/search?q=신을품는방법&sort=date' },
+  { title: 'The Search For Alosha', titleKr: '알로샤의 꽃', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5158817751564288/images/tall.webp?updated=1782715463221&width=840', url: 'https://globalbunjang.com/search?q=알로샤의 꽃&sort=date' },
+  { title: 'The Thread Never Burned', titleKr: '신결', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011750834583968/images/tall.webp?updated=1783037620576&width=840', url: 'https://globalbunjang.com/search?q=신결&sort=date' },
+  { title: 'Third Ending', titleKr: '세 번째 결말', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4635826566004736/images/tall.webp?updated=1729666371390&width=840', url: 'https://globalbunjang.com/search?q=세 번째 결말&sort=date' },
+  { title: 'Topsy-Turvy', titleKr: '그놈은 공이었다', statuses: ['⏸ ON HIATUS'], cover: 'https://ccdn.lezhin.com/v2/comics/5566220200640512/images/tall.webp?updated=1723789227243&width=840', url: 'https://globalbunjang.com/search?q=그놈은 공이었다&sort=date' },
+  { title: 'Triple Twist', titleKr: '반전의반전의반전', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011755757567544/images/tall.webp?updated=1757313618369&width=840', url: 'https://globalbunjang.com/search?q=반전의반전의반전&sort=date' },
+  { title: 'Two Tigers, Too Close', titleKr: '호호상박', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011763537901471/images/tall.webp?updated=1764916304596&width=840', url: 'https://globalbunjang.com/search?q=호호상박&sort=date' },
+  { title: 'Uncanny Charm', titleKr: '범을 길들이는 요령', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6536211784335360/images/tall.webp?updated=1725264714386&width=840', url: 'https://globalbunjang.com/search?q=범을 길들이는 요령&sort=date' },
+  { title: 'Unchanged Man', titleKr: '유원불변', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011750747744686/images/tall.webp?updated=1751355020639&width=840', url: 'https://globalbunjang.com/search?q=유원불변&sort=date' },
+  { title: 'Under the Green Light', titleKr: '녹색전상', statuses: ['✔ COMPLETED'], cover: 'https://i.pinimg.com/736x/9e/b9/db/9eb9dbf16ef7f1f42c1c1fae163ba858.jpg', url: 'https://globalbunjang.com/search?q=녹색전상&sort=date' },
+  { title: 'Under the Influence', titleKr: '오메가 노예 함락 보고서', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011738727424608/images/tall.webp?updated=1744781046745&width=840', url: 'https://globalbunjang.com/search?q=오메가 노예 함락 보고서&sort=date' },
+  { title: 'Unintentional Love Story', titleKr: '비의도적 연애담', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4650823383580672/images/tall.webp?updated=1636012740155&width=840', url: 'https://globalbunjang.com/search?q=비의도적 연애담&sort=date' },
+  { title: 'Unromantic Romance', titleKr: '언로맨틱', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/6401426851692544/images/tall.webp?updated=1723107674491&width=840', url: 'https://globalbunjang.com/search?q=언로맨틱&sort=date' },
+  { title: 'Unsleep', titleKr: '언슬립', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011735534902998/images/tall.webp?updated=1779326309785&width=840', url: 'https://globalbunjang.com/search?q=언슬립&sort=date' },
+  { title: 'Virtual Strangers', titleKr: '이웃집 길드원', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011750748351358/images/tall.webp?updated=1793264659850&width=840', url: 'https://globalbunjang.com/search?q=이웃집 길드원&sort=date' },
+  { title: 'Wet Sand', titleKr: '웻샌드', statuses: ['✔ COMPLETED'], cover: 'https://image-repository-cdn.tappytoon.com/series/674/261204f5-dcad-4200-bd35-1ba642cefdd6.jpg', url: 'https://globalbunjang.com/search?q=웻샌드&sort=date' },
+  { title: 'What a Catch!', titleKr: '내겐 너무 귀여운 그 새끼', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011753944124981/images/tall.webp?updated=1785403324892&width=840', url: 'https://globalbunjang.com/search?q=내겐 너무 귀여운 그 새끼&sort=date' },
+  { title: 'What Lies Within', titleKr: '은닉', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011738720370229/images/tall.webp?updated=1743570404498&width=840', url: 'https://globalbunjang.com/search?q=은닉&sort=date' },
+  { title: 'When Pear Blossoms Bloom', titleKr: '배꽃피는사랑', statuses: ['✔ COMPLETED'], cover: 'https://cdn.myanimelist.net/images/manga/1/332053.jpg', url: 'https://globalbunjang.com/search?q=배꽃피는사랑&sort=date' },
+  { title: 'When the Night Fades', titleKr: '이 밤의 끝에서', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011756107288802/images/tall.webp?updated=1757661905860&width=840', url: 'https://globalbunjang.com/search?q=이 밤의 끝에서&sort=date' },
+  { title: 'While You Weren\'t Watching', titleKr: '당방사', statuses: ['✔ COMPLETED'], cover: 'https://assets.hardcover.app/user/60717/ea0f0c3f-5b6a-4ce4-b9ac-abe85ae3daa4.jpeg', url: 'https://globalbunjang.com/search?q=당방사&sort=date' },
+  { title: 'Wolf In The House', titleKr: '울프 인 더 하우스', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4821800159281152/images/tall.webp?updated=1791768659433&width=840', url: 'https://globalbunjang.com/search?q=울프 인 더 하우스&sort=date' },
+  { title: 'Written in the Stars', titleKr: '유성이 내리는 우주', statuses: ['✔ COMPLETED'], cover: 'https://static.wikia.nocookie.net/yaoiboyslove/images/d/d2/Written_in_the_Stars.jpeg/revision/latest?cb=20250215063119', url: 'https://globalbunjang.com/search?q=유성이 내리는 우주&sort=date' },
+  { title: 'Yona and Changil', titleKr: '요나와 창일', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/5470633508274176/images/tall.webp?updated=1744094409477&width=840', url: 'https://globalbunjang.com/search?q=요나와 창일&sort=date' },
+  { title: 'You Are My World', titleKr: '너는 나의 세상', statuses: ['⏸ ON HIATUS'], cover: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_e8rV_Z0Wf5nTMkzQHd1vMdHI_eZqIDyp-aBmHGuj7flg0AjzNpmeuQc&s=10', url: 'https://globalbunjang.com/search?q=너는 나의 세상&sort=date' },
+  { title: 'You Are So Lovely', titleKr: '이사너', statuses: ['✎ ONGOING'], cover: 'https://ccdn.lezhin.com/v2/comics/7011745803447700/images/tall.webp?updated=1793947532466&width=840', url: 'https://globalbunjang.com/search?q=이사너&sort=date' },
+  { title: 'Yours to Claim', titleKr: '주인의 사정', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/4827569831608320/images/tall.webp?updated=1733119901810&width=840', url: 'https://globalbunjang.com/search?q=주인의 사정&sort=date' },
+  { title: 'Youth Report: 1995', titleKr: '1995 청춘 레포트', statuses: ['✔ COMPLETED'], cover: 'https://ccdn.lezhin.com/v2/comics/7011755848727195/images/tall.webp?updated=1779093302941&width=840', url: 'https://globalbunjang.com/search?q=1995 청춘 레포트&sort=date' }, 
+
+];
+
+// ==========================================
+// PAGE FUNCTIONALITY
+// ==========================================
+
+const STATUS_ORDER = ["✎ ONGOING", "✔ COMPLETED", "⏸ ON HIATUS"];
+
+let activeStatus = null;
+
+const langButtons = document.querySelectorAll(".lang-btn");
+const grid = document.getElementById("grid");
+const search = document.getElementById("search");
+const clearSearch = document.getElementById("clearSearch");
+const filters = document.getElementById("filters");
+const results = document.getElementById("results");
+const activeFilterSummary = document.getElementById("activeFilterSummary");
+const sortSelect = document.getElementById("sort");
+const backToTop = document.getElementById("backToTop");
+const headerDescription = document.getElementById("headerDescription");
+
+function normalizeText(str) {
+  return String(str)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .trim();
+}
+
+function extractKoreanQueryFromUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.searchParams.get("q") || "";
+  } catch {
+    return "";
+  }
+}
+
+function parseStatuses(item) {
+  const rawList = Array.isArray(item.statuses)
+    ? item.statuses
+    : Array.isArray(item.platforms)
+      ? item.platforms
+      : String(item.status || item.platform || "")
+          .split("/")
+          .map(entry => entry.trim())
+          .filter(Boolean);
+
+  return rawList.map(entry => String(entry).trim()).filter(Boolean);
+}
+
+// Precompute normalized fields (English + Korean query) for fast search & sorting
+const indexedDatabase = blDatabase.map((item, index) => {
+  const statuses = parseStatuses(item);
+  const statusLabel = statuses.join(" / ");
+  const bunjangQuery = extractKoreanQueryFromUrl(item.url);
+  return {
+    ...item,
+    _index: index,
+    _statuses: statuses,
+    _statusLabel: statusLabel,
+    _bunjangQuery: bunjangQuery,
+    _searchText: normalizeText(`${item.title} ${item.titleKr || ""} ${bunjangQuery} ${statusLabel}`)
+  };
+});
+
+function getDisplayTitle(item) {
+  if (currentLang === "ko" && item.titleKr) {
+    return item.titleKr;
+  }
+  return item.title;
+}
+
+function getOrderedStatuses(items) {
+  const found = [...new Set(items.flatMap(item => item._statuses))];
+  return found.sort((a, b) => {
+    const idxA = STATUS_ORDER.indexOf(a);
+    const idxB = STATUS_ORDER.indexOf(b);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
+
+function getStatusCounts() {
+  const counts = new Map();
+  for (const item of indexedDatabase) {
+    for (const st of item._statuses) {
+      counts.set(st, (counts.get(st) || 0) + 1);
+    }
+  }
+  return counts;
+}
+
+function syncFilterButtons() {
+  filters.querySelectorAll(".filter-btn").forEach(btn => {
+    const btnStatus = btn.dataset.status;
+    const isSelected = btnStatus === "All"
+      ? activeStatus === null
+      : activeStatus === btnStatus;
+
+    btn.classList.toggle("active", isSelected);
+    if (btnStatus !== "All") {
+      btn.setAttribute("aria-pressed", String(isSelected));
+    }
+  });
+}
+
+function createFilters() {
+  const orderedStatuses = getOrderedStatuses(indexedDatabase);
+  const counts = getStatusCounts();
+
+  filters.innerHTML = `
+    <button type="button" class="filter-btn active" data-status="All">
+      ${escapeHTML(t("filterAll"))} <span class="pill-count">${indexedDatabase.length}</span>
+    </button>
+    ${orderedStatuses.map(status => `
+      <button
+        type="button"
+        class="filter-btn"
+        data-status="${escapeHTML(status)}"
+        aria-pressed="false">
+        ${escapeHTML(translateStatus(status).toUpperCase())}
+        <span class="pill-count">${counts.get(status) || 0}</span>
+      </button>
+    `).join("")}
+  `;
+
+  syncFilterButtons();
+}
+
+filters.addEventListener("click", event => {
+  const button = event.target.closest(".filter-btn");
+  if (!button) return;
+
+  const status = button.dataset.status;
+  activeStatus = (status === "All" || activeStatus === status) ? null : status;
+
+  syncFilterButtons();
+  render();
+});
+
+function sortItems(a, b, sortMode) {
+  const locale = t("locale");
+  const titleA = getDisplayTitle(a);
+  const titleB = getDisplayTitle(b);
+
+  if (sortMode === "az") return titleA.localeCompare(titleB, locale);
+  if (sortMode === "za") return titleB.localeCompare(titleA, locale);
+  if (sortMode === "status") {
+    const idxA = STATUS_ORDER.indexOf(a._statusLabel);
+    const idxB = STATUS_ORDER.indexOf(b._statusLabel);
+    if (idxA !== -1 && idxB !== -1 && idxA !== idxB) return idxA - idxB;
+    return a._statusLabel.localeCompare(b._statusLabel, locale) || titleA.localeCompare(titleB, locale);
+  }
+  if (sortMode === "newest") {
+    return a.addedAt && b.addedAt
+      ? b.addedAt.localeCompare(a.addedAt)
+      : b._index - a._index;
+  }
+  if (sortMode === "oldest") {
+    return a.addedAt && b.addedAt
+      ? a.addedAt.localeCompare(b.addedAt)
+      : a._index - b._index;
+  }
+  return 0;
+}
+
+function resetAll() {
+  activeStatus = null;
+  search.value = "";
+  syncFilterButtons();
+  render();
+}
+
+function render() {
+  const normalizedQuery = normalizeText(search.value);
+  const hasRawSearch = search.value.trim().length > 0;
+  clearSearch.classList.toggle("visible", search.value.length > 0);
+
+  const filtered = indexedDatabase.filter(item => {
+    const matchesStatus = activeStatus === null || item._statuses.includes(activeStatus);
+    return matchesStatus && item._searchText.includes(normalizedQuery);
+  });
+
+  const sortMode = sortSelect.value;
+  filtered.sort((a, b) => sortItems(a, b, sortMode));
+
+  results.textContent = t("resultsCount")(filtered.length);
+
+  // Active filter / search summary chip
+  if (activeStatus !== null || hasRawSearch) {
+    const parts = [];
+    if (activeStatus !== null) parts.push(translateStatus(activeStatus));
+    if (hasRawSearch) parts.push(`"${search.value.trim()}"`);
+
+    activeFilterSummary.innerHTML = `
+      <button type="button" class="active-filter-chip" id="clearAllChip" title="${escapeHTML(t("clearFiltersTitle"))}">
+        <span>${escapeHTML(parts.join(" · "))}</span>
+        <span>&times;</span>
+      </button>
+    `;
+    document.getElementById("clearAllChip").addEventListener("click", resetAll);
+  } else {
+    activeFilterSummary.innerHTML = "";
+  }
+
+  if (filtered.length === 0) {
+    const hasActiveFilter = activeStatus !== null || hasRawSearch;
+    grid.innerHTML = `
+      <div class="empty">
+        <p>${escapeHTML(t("emptyText"))}</p>
+        ${hasActiveFilter ? `<button type="button" class="reset-btn" id="resetAllFilters">${escapeHTML(t("resetBtn"))}</button>` : ""}
+      </div>
+    `;
+
+    const resetBtn = document.getElementById("resetAllFilters");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", resetAll);
+    }
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => {
+    const displayTitle = getDisplayTitle(item);
+    const localizedStatus = item._statuses.map(translateStatus).join(" / ");
+    const cover = item.cover
+      ? `<img class="cover"
+          src="${escapeHTML(item.cover)}"
+          alt="${escapeHTML(displayTitle)} cover"
+          loading="lazy">`
+      : `<div class="cover-placeholder">${escapeHTML(t("coverFallback"))}</div>`;
+
+    return `
+      <a class="card"
+         href="${escapeHTML(item.url)}"
+         target="_blank"
+         rel="noopener noreferrer">
+        ${cover}
+        <div class="card-content">
+          <h2>${escapeHTML(displayTitle)}</h2>
+          <div class="status" data-status-type="${escapeHTML(item._statusLabel)}">${escapeHTML(localizedStatus)}</div>
+        </div>
+      </a>
+    `;
+  }).join("");
+}
+
+function applyLanguage(lang) {
+  currentLang = TRANSLATIONS[lang] ? lang : "en";
+  localStorage.setItem("bljang-lang", currentLang);
+  document.documentElement.lang = t("htmlLang");
+
+  langButtons.forEach(btn => {
+    const isActive = btn.dataset.langChoice === currentLang;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+
+  // Update static data-i18n labels
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    el.textContent = t(key);
+  });
+
+  headerDescription.innerHTML = t("descriptionHTML");
+  search.placeholder = t("searchPlaceholder");
+  search.setAttribute("aria-label", t("searchAria"));
+  clearSearch.title = t("clearSearchTitle");
+  clearSearch.setAttribute("aria-label", t("clearSearchTitle"));
+
+  if (backToTop) {
+    backToTop.setAttribute("aria-label", t("backToTopAria"));
+  }
+
+  createFilters();
+  render();
+}
+
+langButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    applyLanguage(btn.dataset.langChoice);
+  });
+});
+
+// Delegated image fallback handler
+grid.addEventListener("error", event => {
+  const img = event.target;
+  if (img.tagName === "IMG" && img.classList.contains("cover")) {
+    const ph = document.createElement("div");
+    ph.className = "cover-placeholder";
+    ph.textContent = t("coverFallback");
+    img.replaceWith(ph);
+  }
+}, true);
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+search.addEventListener("input", render);
+
+clearSearch.addEventListener("click", () => {
+  search.value = "";
+  search.focus();
+  render();
+});
+
+sortSelect.addEventListener("change", render);
+
+// Quick keyboard shortcuts (/ to focus search, Esc to clear)
+document.addEventListener("keydown", event => {
+  const activeTag = document.activeElement?.tagName;
+  const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+
+  if (event.key === "/" && !isTyping) {
+    event.preventDefault();
+    search.focus();
+  } else if (event.key === "Escape" && document.activeElement === search && search.value) {
+    search.value = "";
+    render();
+  }
+});
+
+if (backToTop) {
+  window.addEventListener("scroll", () => {
+    backToTop.classList.toggle("show", window.scrollY > 300);
+  }, { passive: true });
+
+  backToTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+applyLanguage(currentLang);
+</script>
+
+</body>
+</html>
